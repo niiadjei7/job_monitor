@@ -1115,7 +1115,9 @@ def fetch_freehire(source):
                 jobs[job["public_slug"]] = (
                     str(job["public_slug"]),
                     _strip_html(job.get("title") or "Untitled"),
-                    job.get("url", ""),
+                    # Since 2026-11-25 freehire leaves `url` blank for most
+                    # postings; `apply_url` is its redirect to the posting.
+                    job.get("url") or job.get("apply_url") or "",
                     _location_text(job.get("location"), job.get("work_mode")),
                     "",
                     str(job.get("description") or ""),
