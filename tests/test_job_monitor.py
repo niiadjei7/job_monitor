@@ -79,6 +79,21 @@ class AdapterTests(unittest.TestCase):
         self.assertEqual(dict(get_json.call_args_list[1].kwargs["params"])["offset"], 2)
 
     @patch("job_monitor._get_json")
+    def test_freehire_falls_back_to_apply_url_when_url_is_blank(self, get_json):
+        get_json.return_value = {
+            "data": [
+                {"public_slug": "a", "title": "Data Analyst", "url": "",
+                 "apply_url": "https://freehire.me/api/v1/go/a?src=web"},
+                {"public_slug": "b", "title": "Data Analyst", "url": "https://boards.test/b",
+                 "apply_url": "https://freehire.me/api/v1/go/b?src=web"},
+            ],
+            "meta": {"total": 2},
+        }
+        jobs = job_monitor.fetch_freehire({"queries": ["q"]})
+        self.assertEqual([j[2] for j in jobs],
+                         ["https://freehire.me/api/v1/go/a?src=web", "https://boards.test/b"])
+
+    @patch("job_monitor._get_json")
     def test_greenhouse_lever_and_ashby_retain_locations_and_context(self, get_json):
         get_json.side_effect = [
             {
